@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Move · Dinner seating</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f7f5ed;--white:#fffef9;--ink:#123d32;--muted:#50665c;--line:#d5ddd3;--mint:#dcece1;--amber:#f5bd52;--honey:#fff2d5;--brown:#754509}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+main{width:min(100% - 40px,800px);margin:0 auto;padding:clamp(22px,5vh,52px) 0 24px}
+h1,h2,h3,p{margin:0}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.brand{font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.party{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
+.party-marks{display:flex;gap:3px}
+.party-marks i{width:10px;height:13px;border:1px solid #af7018;border-radius:5px 5px 2px 2px;background:var(--amber)}
+h1{font:600 clamp(30px,5.6vw,46px)/1.09 Georgia,serif;letter-spacing:-.035em}
+.rules{margin-top:11px;color:var(--muted);font-size:15px}
+.scenarios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:23px 0 15px}
+button,summary{font:inherit;cursor:pointer;touch-action:manipulation}
+button{min-width:0;min-height:44px;padding:9px 12px;border:1px solid #a9bbb0;border-radius:8px;background:transparent;color:var(--ink);font-size:14px;font-weight:650;line-height:1.25}
+button[aria-pressed=true],#next{color:#fffef9;background:var(--ink);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid #a76300;outline-offset:4px}
+button:enabled:hover{box-shadow:inset 0 0 0 1px currentColor}
+#next:disabled{cursor:default;background:#e1e4dc;color:#59655e;border-color:#d4d9d0}
+.room{padding:5px 22px;background:var(--white);border:1px solid var(--line);border-radius:13px}
+.desk{display:grid;grid-template-columns:83px minmax(0,1fr) 68px;align-items:center;gap:15px;padding:15px 0}
+.desk+.desk{border-top:1px solid #e2e6de}
+.desk h2{font-size:17px;font-weight:700;white-space:nowrap}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seat{display:flex;align-items:center;justify-content:center;min-width:0;height:47px;border:1px solid transparent;border-radius:12px 12px 5px 5px;font-size:14px;font-weight:650;line-height:1}
+.fixed{background:#244b40;color:#fffef9}
+.group{background:var(--mint);border-color:#97bba6;font-size:19px;font-weight:750}
+.free{border:1.5px dashed #b27a26;color:var(--brown);background:#fffaf0}
+.late{background:var(--amber);border-color:#c68b2e;color:#4b3009}
+.count{text-align:right;white-space:nowrap;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.key{margin:9px 0 17px;color:var(--muted);font-size:13px;text-align:center}
+.decision{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--honey);border-left:4px solid #d79628;border-radius:3px 10px 10px 3px;padding:17px 19px}
+#status{min-width:0}
+#phase{font-size:12px;line-height:1.4;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--brown);margin-bottom:4px}
+#instruction{font-size:clamp(19px,3vw,23px);line-height:1.25;letter-spacing:-.025em}
+#reason{margin-top:5px;font-size:14px;color:#46564b}
+.actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.actions button{min-width:81px;font-size:15px}
+#reset{border-color:#92a194}
+details{margin-top:15px;border-bottom:1px solid var(--line);padding-bottom:13px}
+summary{width:fit-content;padding:5px 0;font-size:14px;font-weight:650}
+summary::marker{color:#86601e}
+#sources{overflow-wrap:anywhere}
+article{padding:14px 0;border-top:1px solid var(--line);margin-top:8px}
+article h3{font:600 20px/1.3 Georgia,serif;margin-bottom:7px}
+.card-body{white-space:pre-wrap;font-size:15px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:12px 0 0;font-size:13px}
+dt{font-weight:700}
+dd{margin:0;white-space:pre-wrap;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.note,footer{font-size:13px;color:var(--muted)}
+.note{margin:7px 0}
+code{font:600 13px ui-monospace,monospace;color:var(--ink)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;margin-top:13px}
+@media(max-width:640px){
+main{width:calc(100% - 28px);padding-top:21px}
+.mast{margin-bottom:11px}.brand{font-size:13px}.party{font-size:13px;gap:6px}
+.rules{font-size:14px;margin-top:9px}
+.scenarios{grid-template-columns:repeat(2,minmax(0,1fr));margin:17px 0 12px;gap:6px}
+.scenarios button{padding:8px 5px}
+.room{padding:3px 12px}.desk{grid-template-columns:58px minmax(0,1fr) 47px;gap:8px;padding:12px 0}
+.desk h2{font-size:15px}.count{font-size:13px}.seats{gap:5px}.seat{height:41px;font-size:12px;border-radius:9px 9px 4px 4px}.group{font-size:17px}
+.key{font-size:12px;margin:8px 0 14px}
+.decision{display:block;padding:14px 15px}.actions{margin-top:13px}.actions button{flex:1}
+details{margin-top:10px}footer{margin-top:11px}
+}
+@media(max-width:370px){
+main{width:calc(100% - 24px)}.party-marks{display:none}.room{padding:2px 8px}
+.desk{grid-template-columns:47px minmax(0,1fr) 39px;gap:5px}.desk h2{font-size:13px}.count{font-size:12px}.seats{gap:3px}.seat{font-size:11px;height:38px}.group{font-size:16px}
+.scenarios button{font-size:13px}.decision{padding:13px 12px}h1{font-size:29px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="mast">
+<p class="brand">First Move</p>
+<p class="party"><span class="party-marks" aria-hidden="true"><i></i><i></i><i></i></span><span id="party">3 late guests · 1 table</span></p>
+</div>
+<h1>Can we seat all three together?</h1>
+<p class="rules">Keep groups together. Move only with consent. No waiting in the aisle.</p>
+</header>
+<div class="scenarios" role="group" aria-label="Choose a seating situation">
+<button type="button" id="chain" aria-pressed="true">Q agrees</button>
+<button type="button" id="unknown" aria-pressed="false">Q unconfirmed</button>
+<button type="button" id="locked" aria-pressed="false">Q cannot move</button>
+<button type="button" id="standstill" aria-pressed="false">No one can start</button>
+</div>
+<section class="room" aria-label="Current seating" id="room"></section>
+<p class="key">One box per seat. Matching letters form one group.</p>
+<section class="decision" aria-label="Seating decision">
+<div id="status" role="status" aria-live="polite" aria-atomic="true">
+<p id="phase"></p>
+<h2 id="instruction"></h2>
+<p id="reason"></p>
+</div>
+<div class="actions">
+<button type="button" id="next" disabled>Next</button>
+<button type="button" id="reset">Reset</button>
+</div>
+</section>
+<details id="evidence">
+<summary>Rules behind this decision</summary>
+<div id="sources"></div>
+<p class="note">Run <code>npm run check</code> locally to verify the evidence.</p>
+<p class="note">Receipts confirm rule retrieval only. They cannot confirm actual seats or guest consent.</p>
+</details>
+<footer><span>AI-assisted synthetic demo</span><span>Offline · No requests sent</span></footer>
+</main>
+<script>
+// SPDX-License-Identifier: Apache-2.0
+// First Move — all seven files are original work released under Apache-2.0.
+// AI disclosure: AI assisted with the planner, examples, cards and tests.
+
+const tables = ['A', 'B', 'C'];
+
+function requireThat(condition, message) {
+  if (!condition) throw new TypeError(message);
+}
+
+function record(value, fields, name) {
+  requireThat(value !== null && typeof value === 'object' &&
+    [Object.prototype, null].includes(Object.getPrototypeOf(value)),
+    `${name} must be a plain object`);
+  for (const key of fields) {
+    requireThat(Object.hasOwn(value, key), `${name}.${key} is required`);
+  }
+  for (const key of Reflect.ownKeys(value)) {
+    requireThat(fields.includes(key), `${name} has unexpected field ${String(key)}`);
+  }
+}
+
+function list(value, min, max, name) {
+  const length = min === max ? `${min}` : `${min} to ${max}`;
+  requireThat(Array.isArray(value) && value.length >= min && value.length <= max,
+    `${name} must be an array of ${length} entries`);
+  for (let i = 0; i < value.length; i++) {
+    requireThat(Object.hasOwn(value, i), `${name}[${i}] is missing`);
+  }
+  requireThat(Reflect.ownKeys(value).length === value.length + 1,
+    `${name} has extra fields`);
+}
+
+function integer(value, min, max, name) {
+  requireThat(Number.isSafeInteger(value) && value >= min && value <= max,
+    `${name} must be a safe integer from ${min} to ${max}`);
+}
+
+function prepare(job) {
+  record(job, ['capacity', 'fixed', 'groups', 'late'], 'job');
+  const { capacity, fixed, groups, late } = job;
+  list(capacity, 3, 3, 'capacity');
+  list(fixed, 3, 3, 'fixed');
+  list(groups, 0, 6, 'groups');
+  integer(late, 1, 12, 'late');
+
+  const room = capacity.map((limit, i) => {
+    integer(limit, 1, 12, `capacity[${i}]`);
+    integer(fixed[i], 0, limit, `fixed[${i}]`);
+    return limit - fixed[i];
+  });
+  const free = room.slice();
+  const ids = new Set();
+  const parties = groups.map((group, i) => {
+    const name = `groups[${i}]`;
+    record(group, ['id', 'size', 'at', 'ok'], name);
+    const { id, size, at, ok } = group;
+    requireThat(typeof id === 'string' && /^[A-Z]{1,4}$/.test(id),
+      `${name}.id must contain one to four uppercase English letters`);
+    requireThat(!ids.has(id), `Duplicate group id ${id}`);
+    ids.add(id);
+    integer(size, 1, 12, `${name}.size`);
+    const start = tables.indexOf(at);
+    requireThat(start !== -1, `${name}.at must be A, B or C`);
+    requireThat(ok === true || ok === false || ok === null,
+      `${name}.ok must be true, false or null`);
+    free[start] -= size;
+    requireThat(free[start] >= 0, `Table ${at} starts over capacity`);
+    return { id, size, start, ok };
+  });
+  requireThat(parties.filter(p => p.ok === null).length <= 1,
+    'At most one group may have unknown permission');
+  parties.sort((a, b) => a.id < b.id ? -1 : 1);
+  return { parties, room, free, late };
+}
+
+function search({ parties, free, late }, assumeYes) {
+  const at = parties.map(p => p.start);
+  const seats = free.slice();
+  const moves = [];
+  const seen = new Set();
+  let best = null;
+
+  function visit(changed) {
+    // A party away from its starting table has used its one move.
+    // Positions therefore determine remaining moves, vacancies and cost.
+    const key = at.join('');
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    const table = seats.findIndex(n => n >= late);
+    if (table !== -1) {
+      if (!best || changed < best.changed ||
+          (changed === best.changed && moves.length < best.moves.length)) {
+        best = { kind: 'SEAT', moves: moves.slice(), table: tables[table], changed };
+      }
+      return;
+    }
+
+    // Depth-first traversal visits equal-cost ties in English order.
+    for (const [i, p] of parties.entries()) {
+      if (at[i] !== p.start || p.ok === false || (p.ok === null && !assumeYes)) continue;
+      for (let to = 0; to < 3; to++) {
+        if (to === p.start || seats[to] < p.size) continue;
+        at[i] = to;
+        seats[p.start] += p.size;
+        seats[to] -= p.size;
+        moves.push({ id: p.id, from: tables[p.start], to: tables[to] });
+        visit(changed + p.size);
+        moves.pop();
+        seats[to] += p.size;
+        seats[p.start] -= p.size;
+        at[i] = p.start;
+      }
+    }
+  }
+
+  visit(0);
+  return best;
+}
+
+// A witness describes final occupancy only. No move order is implied.
+function witness({ parties, room, late }) {
+  function place(i, remaining) {
+    if (i === parties.length) return [];
+    const p = parties[i];
+    for (let to = 0; to < 3; to++) {
+      if (p.ok === false && to !== p.start) continue;
+      if (remaining[to] < p.size) continue;
+      const next = remaining.slice();
+      next[to] -= p.size;
+      const rest = place(i + 1, next);
+      if (rest) return [{ id: p.id, to: tables[to] }, ...rest];
+    }
+    return null;
+  }
+
+  for (let t = 0; t < 3; t++) {
+    if (room[t] < late) continue;
+    const remaining = room.slice();
+    remaining[t] -= late;
+    const layout = place(0, remaining);
+    if (layout) return { kind: 'WAIT', layout, table: tables[t] };
+  }
+  return { kind: 'NO_FIT' };
+}
+
+function plan(job) {
+  const state = prepare(job);
+  const current = search(state, false);
+  if (current) return current;
+
+  const pending = state.parties.find(p => p.ok === null);
+  if (pending && search(state, true)) return { kind: 'ASK', id: pending.id };
+  return witness(state);
+}
+const examples = {"chain": {"capacity": [4, 4, 4], "fixed": [1, 2, 3], "groups": [{"id": "P", "size": 2, "at": "A", "ok": true}, {"id": "Q", "size": 1, "at": "B", "ok": true}], "late": 3}, "locked": {"capacity": [4, 4, 4], "fixed": [1, 2, 3], "groups": [{"id": "P", "size": 2, "at": "A", "ok": true}, {"id": "Q", "size": 1, "at": "B", "ok": false}], "late": 3}, "unknown": {"capacity": [4, 4, 4], "fixed": [1, 2, 3], "groups": [{"id": "P", "size": 2, "at": "A", "ok": true}, {"id": "Q", "size": 1, "at": "B", "ok": null}], "late": 3}, "standstill": {"capacity": [4, 4, 4], "fixed": [1, 0, 1], "groups": [{"id": "P", "size": 2, "at": "A", "ok": true}, {"id": "R", "size": 3, "at": "B", "ok": true}, {"id": "S", "size": 2, "at": "C", "ok": true}], "late": 3}, "direct": {"capacity": [4, 4, 4], "fixed": [1, 2, 3], "groups": [{"id": "P", "size": 2, "at": "B", "ok": false}, {"id": "Q", "size": 1, "at": "C", "ok": true}], "late": 3}, "unnecessary": {"capacity": [4, 4, 4], "fixed": [1, 1, 3], "groups": [{"id": "P", "size": 2, "at": "A", "ok": true}, {"id": "Q", "size": 1, "at": "B", "ok": null}], "late": 3}};
+const handbook = {"arrival": "# Seat the late party last\n\nKeep the late party at the door until the seated guests are settled. At this dinner, everyone arriving together takes seats at one table in a single step. Check the available seats at that table before bringing anyone inside.\n\nThree arrivals can take three open seats at A. Two at A and one at B will not do. If no permitted sequence can make room, keep the party outside while you check whether conditions can change. You may have to decline seating.\n\nThis card gives the house rule. Verify the tables in person.", "order": "# Check empty destination seats\n\nCount empty destination seats before anyone stands up. At this dinner, a party walks together directly to another table and can change tables only once. Never use the aisle as a waiting area or put extra guests at a full table.\n\nSuppose each table has one open seat and every movable party has at least two guests. Nobody can go first, even if a drawing shows everyone fitting after a swap. Treat a WAIT layout as evidence of a possible finish. Do not follow it as instructions.\n\nCheck the actual vacancies before each step.", "permission": "# Confirm move permission\n\nCheck move permission before asking seated guests to change tables. At this dinner, only an explicit yes allows a move. Leave guests who declined in place. Treat an unanswered request as undecided.\n\nTry every workable order using existing agreements first. If seating is possible only with Q's consent, ask Q whether the whole party agrees to change tables. Record the answer and plan again. If P can make room alone, leave Q undisturbed. If even Q's agreement cannot help, skip the question.\n\nThis card cannot tell you who has agreed. Check the current record.", "count": "# Compare the guest count\n\nUse the guest count to choose among workable orders at this dinner. Add up everyone already seated who would change tables. Exclude the arrivals. Moving two single guests costs two, so prefer that to moving one party of three.\n\nFor equal totals, choose fewer moving parties. If still tied, compare the first differing step by party code alphabetically, then by destination A, B, C. For identical steps, choose the earliest arrival table in that order.\n\nIf a party size is unclear, stop and verify it. This card supplies the counting rule only."};
+const receipts = {"arrival": {"receiptId": "qr_531d99d583864e0e9e5b83df", "query": "late party"}, "order": {"receiptId": "qr_54584dd3ad054a549279b381", "query": "empty destination"}, "permission": {"receiptId": "qr_81d0a24f7b06410a83d64b81", "query": "move permission"}, "count": {"receiptId": "qr_9243f2cad02e499586bd4f87", "query": "guest count"}};
+;(function(){
+'use strict';
+const byId = id => document.getElementById(id);
+const buttons = Array.from(document.querySelectorAll('.scenarios button'));
+const next = byId('next');
+const names = ['A','B','C'];
+const sourceKeys = {SEAT:['arrival','count'],ASK:['permission'],WAIT:['order'],NO_FIT:['arrival']};
+let mode, job, result, board, step;
+function element(tag, className, value){
+  const node = document.createElement(tag);
+  if(className) node.className = className;
+  if(value !== undefined) node.textContent = value;
+  return node;
+}
+function seats(n){ return n + (n === 1 ? ' seat' : ' seats'); }
+function guests(n){ return n + (n === 1 ? ' guest' : ' guests'); }
+function freeAt(name){ return board[name].filter(value => value === null).length; }
+function groupFor(id){ return job.groups.find(group => group.id === id); }
+function fill(name, occupant, size){
+  const row = board[name];
+  for(let i = 0; i < row.length && size > 0; i++){
+    if(row[i] === null){ row[i] = occupant; size--; }
+  }
+}
+function start(selected){
+  mode = selected;
+  job = examples[mode];
+  result = plan(job);
+  step = 0;
+  board = {};
+  names.forEach((name,index) => {
+    board[name] = Array(job.capacity[index]).fill(null);
+    fill(name,'fixed',job.fixed[index]);
+  });
+  job.groups.forEach(group => fill(group.at,group,group.size));
+  buttons.forEach(button => button.setAttribute('aria-pressed',String(button.id === mode)));
+  byId('party').textContent = job.late + ' late guests · 1 table';
+  byId('evidence').open = false;
+  showSources();
+  render();
+}
+function showRoom(){
+  const rows = names.map(name => {
+    const row = element('section','desk');
+    const free = freeAt(name);
+    row.dataset.table = name;
+    row.dataset.free = String(free);
+    const heading = element('h2','','Table ' + name);
+    heading.id = 'table-' + name;
+    row.setAttribute('aria-labelledby',heading.id);
+    const strip = element('div','seats');
+    strip.style.gridTemplateColumns = 'repeat(' + board[name].length + ',minmax(0,1fr))';
+    board[name].forEach((occupant,index) => {
+      let kind, label, description;
+      if(occupant === null){ kind = 'free'; label = 'Free'; description = 'Free seat'; }
+      else if(occupant === 'fixed'){ kind = 'fixed'; label = 'Fixed'; description = 'Fixed guest'; }
+      else if(occupant === 'late'){ kind = 'late'; label = 'Late'; description = 'Late guest'; }
+      else {
+        kind = 'group';
+        label = occupant.id + (occupant.ok === null ? '?' : occupant.ok === false ? ' ×' : '');
+        description = 'Group ' + occupant.id + ', ' + (occupant.ok === true ? 'agreed to move' : occupant.ok === false ? 'cannot move' : 'consent unconfirmed');
+      }
+      const seat = element('span','seat ' + kind,label);
+      seat.setAttribute('role','img');
+      seat.setAttribute('aria-label','Seat ' + (index + 1) + ', ' + description);
+      strip.append(seat);
+    });
+    row.append(heading,strip,element('span','count',free + ' free'));
+    return row;
+  });
+  byId('room').replaceChildren(...rows);
+}
+function showSources(){
+  const cards = sourceKeys[result.kind].map(key => {
+    const lines = handbook[key].split(/\r?\n/);
+    const title = lines.shift().replace(/^# /,'');
+    const card = element('article');
+    const record = receipts[key];
+    const meta = element('dl');
+    meta.append(element('dt','','Receipt ID'),element('dd','',record.receiptId),element('dt','','Query'),element('dd','',record.query));
+    card.append(element('h3','',title),element('div','card-body',lines.join('\n')),meta);
+    return card;
+  });
+  byId('sources').replaceChildren(...cards);
+}
+function actionReady(){
+  if(result.kind !== 'SEAT' || step > result.moves.length) return false;
+  if(step === result.moves.length) return freeAt(result.table) >= job.late;
+  const move = result.moves[step];
+  const group = groupFor(move.id);
+  return Boolean(group && group.ok === true && move.from !== move.to &&
+    board[move.from].filter(value => value === group).length === group.size &&
+    freeAt(move.to) >= group.size);
+}
+function message(phase,instruction,reason){
+  byId('phase').textContent = phase;
+  byId('instruction').textContent = instruction;
+  byId('reason').textContent = reason;
+}
+function render(){
+  showRoom();
+  next.disabled = !actionReady();
+  if(result.kind === 'ASK'){
+    message('Consent needed','Ask ' + result.id + ' for permission first.','Keep everyone seated until ' + result.id + ' agrees.');
+    return;
+  }
+  if(result.kind === 'WAIT'){
+    const smallest = Math.min(...job.groups.map(group => group.size));
+    const largestGap = Math.max(...names.map(freeAt));
+    message('Keep everyone seated','No one can move first.','The layout fits on paper. The smallest group needs ' + seats(smallest) + ', but no table has more than ' + largestGap + ' free.');
+    return;
+  }
+  if(result.kind === 'NO_FIT'){
+    const locked = job.groups.filter(group => group.ok === false).map(group => group.id + ' must stay at ' + group.at + '.').join(' ');
+    message('No fit','Keep everyone seated.',(locked ? locked + ' ' : '') + 'No table can make room for all ' + job.late + ' together.');
+    return;
+  }
+  const total = result.moves.length + 1;
+  if(step === total){
+    message('Seated together','All ' + job.late + ' late guests are at ' + result.table + '.',guests(result.changed) + ' moved, excluding the late party.');
+    return;
+  }
+  if(next.disabled){
+    message('Hold','Keep everyone seated.','The next step needs consent and enough free seats.');
+    return;
+  }
+  const phase = 'Yes · Step ' + (step + 1) + ' of ' + total;
+  const last = step ? result.moves[step - 1] : null;
+  const done = last ? last.id + ' moved from ' + last.from + ' to ' + last.to + '. ' : '';
+  if(step < result.moves.length){
+    const move = result.moves[step];
+    const group = groupFor(move.id);
+    const available = freeAt(move.to);
+    message(phase,'Move ' + move.id + ' from ' + move.from + ' to ' + move.to + '.',done + move.to + ' has ' + available + ' free ' + (available === 1 ? 'seat' : 'seats') + ' for ' + guests(group.size) + '.');
+  } else {
+    message(phase,'Seat all ' + job.late + ' late guests at ' + result.table + '.',done + result.table + ' has ' + freeAt(result.table) + ' free seats together.');
+  }
+}
+function advance(){
+  if(!actionReady()) return;
+  if(step < result.moves.length){
+    const move = result.moves[step];
+    const group = groupFor(move.id);
+    board[move.from] = board[move.from].map(value => value === group ? null : value);
+    fill(move.to,group,group.size);
+  } else {
+    fill(result.table,'late',job.late);
+  }
+  step++;
+  render();
+}
+buttons.forEach(button => button.addEventListener('click',() => start(button.id)));
+next.addEventListener('click',advance);
+byId('reset').addEventListener('click',() => start(mode));
+start('chain');
+})();
+</script>
+</body>
+</html>

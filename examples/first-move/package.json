@@ -1,0 +1,16 @@
+{
+  "name": "first-move-seating",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Check whether a late party can sit together without leaving another party waiting in the aisle.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {"test": "node --test test.mjs", "replay": "node replay.mjs", "check": "node replay.mjs --check"},
+  "engines": {"node": ">=24"},
+  "dependencies": {
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/box": "0.1.2"
+  }
+}
